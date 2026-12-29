@@ -32,6 +32,39 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      "expo-sqlite",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "EMSI Catalogue utilise Face ID pour confirmer vos commandes."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Autorisez la caméra pour scanner les produits ou joindre une photo à la commande.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Autorisez la caméra pour scanner les produits ou joindre une photo à la commande.",
+          "photosPermission": "Choisissez une photo à joindre à votre commande.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Autorisez la localisation pour enregistrer votre position avec la commande.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
       ]
     ],
     "experiments": {

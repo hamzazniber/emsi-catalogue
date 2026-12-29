@@ -1,13 +1,22 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Button, StyleSheet, Text, View } from "react-native";
-import { articles, calculerTTC } from "../data/articles";
+import { Alert, Button, ScrollView, StyleSheet, Text, View } from "react-native";
+import { articles as articlesLocaux, calculerTTC } from "../data/articles";
+import { useListe } from "@/hooks/useListe";
+import { getArticles } from "@/services/articlesSupabase";
+import { useDispatch, useSelector } from "react-redux";
+import { ajouter } from "@/redux/panierSlice";
+import type { store } from "@/redux/store";
 export default function Details() {
+  const dispatch = useDispatch();
+  const enregistrement = useSelector((state: ReturnType<typeof store.getState>) => state.panier.enregistrement);
+  const [ajouteAuPanier, setAjouteAuPanier] = useState(false);
   // 1. Récupérer le code de l'article
   const { code } = useLocalSearchParams();
 
-  // 2. Rechercher l'article
-  const article = articles.find(a => a.code === code);
+  // 2. Rechercher l'article (Supabase, sinon liste locale)
+  const { liste } = useListe(getArticles, articlesLocaux);
+  const article = liste.find((a: (typeof articlesLocaux)[number]) => a.code === code);
   
   // 3. Mémoriser la quantité
 const [quantite, setQuantite] = useState(1);
@@ -19,7 +28,7 @@ useEffect(() => {
   if (article && calculerTTC(article) * quantite > 1000) {
     Alert.alert("Attention", "Le total dépasse 1000 DH !");
   }
-},[]);
+}, [article, quantite]);
 
 
   // Si l'article n'existe pas
@@ -34,7 +43,7 @@ useEffect(() => {
   
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contenu}>
 
       <Text style={styles.titre}>
         {article.nom}
@@ -79,12 +88,27 @@ useEffect(() => {
         Total après remise : {total.toFixed(2)} MAD
       </Text>
 
+      <View style={styles.ajoutPanier}>
+        <Button
+          title="Ajouter 1 unité au panier"
+          disabled={enregistrement}
+          color="#1D4ED8"
+          onPress={() => {
+            dispatch(ajouter({ id: article.code, nom: article.nom, prix: calculerTTC(article) }));
+            setAjouteAuPanier(true);
+          }}
+        />
+        {ajouteAuPanier ? (
+          <Text style={styles.message} accessibilityLiveRegion="polite">1 unité ajoutée au panier.</Text>
+        ) : null}
+      </View>
+
       <Button
         title="Retour au catalogue"
         onPress={() => router.back()}
       />
 
-    </View>
+    </ScrollView>
     
   );
 }
@@ -93,9 +117,12 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    padding: 20,
     backgroundColor: "#F3F6FA"
   },
+
+  contenu: { padding: 20 },
+  ajoutPanier: { gap: 12, marginBottom: 20 },
+  message: { color: "#166534", lineHeight: 22 },
 
   titre: {
     fontSize: 24,
@@ -117,6 +144,7 @@ const styles = StyleSheet.create({
 
   boutons: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 20,
     marginBottom: 25
   },

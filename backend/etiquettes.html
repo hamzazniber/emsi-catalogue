@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étiquettes produits · EMSI Catalogue</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: auto; max-width: 1000px; padding: 24px; color: #172b4d; background: #f4f7fa; font: 16px/1.4 system-ui }
+  header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px }
+  a { color: #125c4c }
+  h1 { font-size: 26px; margin: 8px 0 0 }
+  button { background: #123c36; color: white; border: none; padding: 12px 20px; border-radius: 8px; font: inherit; cursor: pointer }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px,100%),1fr)); gap: 16px }
+  article { background: white; border: 1px dashed #8092a4; text-align: center; padding: 16px; break-inside: avoid }
+  img { display: block; width: min(100%, 212px); margin: auto }
+  small { letter-spacing: .12em; color: #475569 }
+  strong { display: block; color: #125c4c; margin-top: 4px }
+  @page { size: A4; margin: 10mm }
+  @media print {
+    body { padding: 0; background: white; font-size: 10pt }
+    header { display: none }
+    main { grid-template-columns: repeat(3,1fr); gap: 2mm }
+    article { padding: 2mm }
+    img { width: 38mm }
+  }
+</style>
+<header>
+  <div><a href="/carte">Carte des commandes</a><h1>Étiquettes produits</h1></div>
+  <button disabled onclick="window.print()">Imprimer</button>
+</header>
+<main>Chargement des étiquettes…</main>
+<script>
+  const grille = document.querySelector("main");
+  async function charger() {
+    const reponse = await fetch("/etiquettes/produits");
+    if (!reponse.ok) throw new Error();
+    const produits = await reponse.json();
+    grille.replaceChildren();
+    for (const p of produits) {
+      const carte = document.createElement("article");
+      const code = document.createElement("small");
+      code.textContent = "EMSI · " + p.code;
+      const image = new Image();
+      image.alt = "QR code de " + p.nom;
+      image.src = p.qr;
+      const prix = document.createElement("strong");
+      prix.textContent = p.prix.toFixed(2) + " MAD TTC";
+      carte.append(code, image, p.nom, prix);
+      grille.append(carte);
+    }
+    await Promise.all(Array.from(document.images, image => image.decode()));
+    document.querySelector("button").disabled = false;
+  }
+  charger().catch(() => { grille.textContent = "Étiquettes indisponibles. Rechargez la page."; });
+</script>
+</html>

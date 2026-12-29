@@ -1,7 +1,18 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View } from 'react-native';
+
+import { useAuth } from '@/contexte/Authcontext';
 
 export default function Settings() {
-  return <View style={styles.container}><Text style={styles.title}>Paramètres</Text><Text>Configuration de l’application</Text></View>;
+  const { user, logout } = useAuth();
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Paramètres</Text>
+      <Text>Configuration de l’application</Text>
+      <Text>Connecté en tant que {user?.nom}</Text>
+      <Button title="Se déconnecter" onPress={logout} color="#1D4ED8" />
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
